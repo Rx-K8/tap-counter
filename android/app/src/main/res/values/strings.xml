@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tap Counter</string>
+    <string name="default_counter_name">Counter</string>
+    <string name="counters">Counters</string>
+    <string name="no_counters">No counters</string>
+    <string name="no_counters_hint">Tap + to add a counter.</string>
+    <string name="add_counter">Add counter</string>
+    <string name="new_counter">New counter</string>
+    <string name="name">Name</string>
+    <string name="cancel">Cancel</string>
+    <string name="add">Add</string>
+    <string name="save">Save</string>
+    <string name="tap_to_count">Tap to count</string>
+    <string name="increase_by">Increase by %1$d</string>
+    <string name="decrease">Decrease</string>
+    <string name="reset">Reset</string>
+    <string name="reset_confirm">Reset this counter?</string>
+    <string name="edit">Edit</string>
+    <string name="edit_counter">Edit counter</string>
+    <string name="step">Step</string>
+    <string name="delete">Delete</string>
+    <string name="delete_confirm">Delete \"%1$s\"?</string>
+    <string name="back">Back</string>
+</resources>
