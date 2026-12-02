@@ -9,7 +9,8 @@
 | `ios/Counter.xcodeproj` | iOS アプリ（Xcode プロジェクト） |
 | `ios/Counter/` | Swift ソース、アセット、文字列カタログ、プライバシーマニフェスト |
 | `android/` | Android アプリ（Gradle プロジェクト） |
-| `store/google-play/` | Google Play 用のアイコン（512×512）とフィーチャーグラフィック（1024×500） |
+| `store/app-store/` | App Store 用のスクリーンショット（1320×2868、`1206x2622/` に 1206×2622 版） |
+| `store/google-play/` | Google Play 用のアイコン（512×512）、フィーチャーグラフィック（1024×500）、スクリーンショット（`screenshots/`、1080×1920） |
 | `site/` | サポートページとプライバシーポリシー（GitHub Pages で公開） |
 | `android/signing.env` | リリース署名用の 1Password 参照（秘密情報は含まない） |
 | `android/scripts/create-upload-key.sh` | アップロード鍵を作成し、1Password に保管するスクリプト |
@@ -53,41 +54,121 @@
 1. `ios/Counter.xcodeproj` を Xcode で開きます。
 2. ターゲット「Counter」→ Signing & Capabilities で、Team に自分の Apple Developer アカウントを選択します（Automatically manage signing は有効のまま）。
 3. Bundle Identifier が `io.github.rxk8.counter` になっていることを確認します。
-4. バージョンは General → Identity の Version（`1.0.0`）と Build（`1`）で管理します。再アップロードのたびに Build を増やします。
+4. バージョンは General → Identity の Version（`1.0.0`）と Build で管理します。一度アップロードした Build 番号は再利用できないため、再アップロードのたびに Build を増やします（1.0.0 の初回提出はビルド 3。ビルド 1・2 は社内テスト専用でアップロードしてしまったため使用していません）。
 
 暗号化の輸出コンプライアンスは `ITSAppUsesNonExemptEncryption = NO` を設定済みのため、アップロード時の質問は省略されます。
 
 ### 3-2. App Store Connect でアプリを作成
 
 1. [App Store Connect](https://appstoreconnect.apple.com/) → アプリ → 「＋」→ 新規 App。
-2. プラットフォーム: iOS、名前、プライマリ言語: 日本語、バンドル ID（Xcode で設定した値）、SKU（任意の管理用文字列、例: `counter-ios-001`）を入力します。
+2. プラットフォーム: iOS、名前、プライマリ言語: 日本語、バンドル ID（Xcode で設定した値）、SKU（任意の管理用文字列）を入力します。SKU はアカウント内でアプリごとに一意である必要があり、後から変更できないため、バンドル ID と同じ `io.github.rxk8.counter` を使います。
 
 ### 3-3. ビルドのアップロード
 
 1. Xcode の実行先を「Any iOS Device (arm64)」にします。
 2. Product → Archive。
-3. Organizer → Distribute App → App Store Connect → Upload。
-4. 数分〜数十分で App Store Connect の「TestFlight」タブにビルドが表示されます。必要に応じて TestFlight で実機確認します。
+3. Archive が完了すると Organizer が開きます。対象の Archive（例: `1.0.0 (3)`）を選び、「Distribute App」を押します。
+4. 配布方法の一覧で **「App Store Connect」** を選び、「Distribute」を押します。
+   - 一覧では「TestFlight Internal Only」が選択された状態で開くことがあります。このまま進めると社内テスト専用のビルドになり、App Store の審査に提出できません。
+   - 選択中の項目の説明文が、TestFlight と App Store で配布する旨の内容になっていることを確認してから進めます。
+   - 初回は Apple Distribution 証明書が自動で作成されます。キーチェーンへのアクセスを求められた場合は、Mac のログインパスワードを入力して許可します。
+   - Xcode Cloud の案内が表示された場合は、使わないため閉じて構いません。
+5. 「Uploaded to Apple」と表示されれば完了です。5〜30 分ほどで処理が終わり、App Store Connect の「TestFlight」タブにビルドが表示されます。
+6. TestFlight タブで、ビルド番号の下に「内部」と表示されていないことを確認します。「内部」と表示されるビルドは社内テスト専用で、バージョンのページで選択できません。その場合は Build を増やして Archive からやり直します。
 
 ### 3-4. ストア情報の入力
 
 | 項目 | 入力内容 |
 | --- | --- |
-| スクリーンショット | 6.9 インチ（1320×2868 など）を 1〜10 枚。iPhone 17 Pro Max シミュレータで撮影できます。iPhone 専用のため iPad 用は不要です。 |
-| プロモーション用テキスト / 説明 / キーワード | 下記「6. ストア掲載文の案」を参照 |
-| サポート URL / プライバシーポリシー URL | 「2. 申請前の準備」で用意した URL |
-| カテゴリ | ユーティリティ |
-| App のプライバシー | 「データを収集しない」を選択 |
-| 年齢制限指定 | 質問にすべて「なし」で回答 |
-| 価格 | 無料 |
-| 審査用情報 | ログイン不要のため、連絡先のみ入力 |
+バージョンのページ（「配信」→「iOS アプリ」の対象バージョン）:
 
-すべて入力したら、ビルドを選択して「審査へ提出」します。審査は通常 24〜48 時間程度です。
+| 項目 | 入力内容 |
+| --- | --- |
+| スクリーンショット | 「アプリプレビューとスクリーンショット」タブの「Dynamic Island 搭載 iPhone（中型ディスプレイ）」に `store/app-store/1206x2622/` の 4 枚をアップロードします。この枠が受け付けるのは 1179×2556 または 1206×2622 で、1320×2868 の画像はアップロードできません。ほかの画面サイズには自動で縮小して使われます。iPhone 専用のため、iPhone Duo・iPad・Apple Watch は空欄にします。 |
+| プロモーション用テキスト / 概要 / キーワード | 下記「6. ストア掲載文の案」を参照 |
+| サポート URL | 「2. 申請前の準備」で用意した URL。マーケティング URL は空欄 |
+| バージョン | `1.0.0`（Xcode の Version と一致させます） |
+| 著作権 | `2026 Rx-K8` |
+| ビルド | 処理が完了したビルドを「＋」から選択 |
+| App Review に関する情報 | 「サインインが必要です」のチェックを外し、連絡先（姓名・電話番号・メール）を入力します。電話番号は `+81` から入力します。メモは下記のとおりです。 |
+| バージョンのリリース | 「自動でリリース」なら承認後すぐに公開、「手動でリリース」なら承認後に自分で公開します |
+
+App Review 向けのメモは「3-6. 審査で追加情報を求められた場合」の英文をそのまま入力します。初回の提出では短いメモ（ログイン不要・通信なし）だけを入力したところ、ガイドライン 2.1 の追加情報要求で差し戻されました。最初から 3-6 の内容と実機の画面収録を添えておくと、この差し戻しを避けやすくなります。
+
+そのほかのページ:
+
+| ページ | 入力内容 |
+| --- | --- |
+| アプリ情報 | サブタイトルは「6. ストア掲載文の案」を参照。カテゴリ（プライマリ）はユーティリティ、セカンダリは空欄。コンテンツ配信権は「いいえ」（第三者のコンテンツを含まない） |
+| アプリ情報 → 年齢制限 | ステップ 1〜6 の質問にすべて「なし」または「いいえ」で回答し、算出結果が「4+」になることを確認します。ステップ 7 の「年齢カテゴリと上書き」は「該当なし」、年齢適合性 URL は空欄にします（「子ども向け」を選ぶとキッズカテゴリの厳しい審査対象になります） |
+| アプリのプライバシー | プライバシーポリシー URL を入力し、データの収集は「いいえ、このアプリからデータを収集しません」を選択して保存します。最後に右上の「公開」を押して確定します |
+| 価格および配信状況 | 価格は日本（JPY）基準で ¥0。配信状況は日本のみを選択し、「今後 App Store に追加されるすべての国または地域」はオフにします。Apple シリコン搭載 Mac と Apple Vision Pro での配信はオフ、配信方法は「公開」にします |
+
+すべて入力したら、バージョンのページでビルドを選択して保存し、「審査用に追加」→「審査に提出」の順に進めます。審査は通常 24〜48 時間程度です。
+
+App Store Connect に表示される中国本土向けのお知らせ（セキュリティアセスメント、AIGC サービスに関する申告）は、中国本土で配信しないため対応不要です。
 
 ### 3-5. 審査上の注意
 
 - 審査ガイドライン 4.2（最低限の機能）に該当しないよう、複数カウンター・増減幅・保存などの機能を実装しています。説明文とスクリーンショットでも、これらの機能が伝わるようにします。
 - 既存のカウンターアプリと酷似した名前やアイコンは避けます（ガイドライン 4.1）。
+
+### 3-6. 審査で追加情報を求められた場合（ガイドライン 2.1）
+
+2026年11月30日の初回提出（1.0.0、ビルド 3）は「Guideline 2.1 - Information Needed - New App Submission」で差し戻されました。これは不具合や規約違反の指摘ではなく、アプリの内容を説明する資料の提出依頼です。次の 2 点を用意して再提出します。
+
+#### 実機での画面収録
+
+Apple は「最新 OS の実機で収録し、アプリの起動から始まり、通常の操作の流れを示す動画」を求めています。本アプリにはアカウント、ユーザー投稿、課金がないため、それらの操作を収録する必要はありません。
+
+1. iPhone を最新の iOS に更新します（設定 → 一般 → ソフトウェアアップデート）。
+2. 提出したビルドを TestFlight で iPhone にインストールします（App Store Connect の「TestFlight」タブで自分を内部テスターに追加し、iPhone の TestFlight アプリからインストール）。収録前にいったん削除して入れ直すと、初回起動の状態から収録できます。
+3. 設定 → コントロールセンターに「画面収録」を追加します。
+4. ホーム画面でコントロールセンターから収録を開始し、次の順に操作します（1〜2 分程度）。
+   1. ホーム画面でアイコンをタップして起動する
+   2. 一覧の「カウンター」を開き、大きなボタンを数回タップする
+   3. 「減らす」をタップし、「リセット」→ 確認ダイアログで「リセット」をタップする
+   4. 右上の「編集」で名前を変更し、増減幅を「+5」にして保存し、数回タップする
+   5. 一覧に戻り、「＋」で新しいカウンターを追加して数回タップする
+   6. 一覧で左上の「編集」から並べ替え、スワイプでカウンターを削除する
+   7. アプリを終了（App スイッチャーで上にスワイプ）し、再起動して値が保持されていることを示す
+5. 収録を停止します。動画は「写真」に保存されます。
+6. App Store Connect のバージョンのページ →「App Review に関する情報」の添付ファイル欄に動画をアップロードします。添付欄にアップロードできない場合は、審査の差し戻しページ（App Review）の返信に動画を添付します。
+
+#### App Review に関する情報のメモ
+
+審査担当者が読みやすいよう英語で記入します。収録に使う iPhone は、必ず最新の iOS に更新しておきます。
+
+```text
+Thank you for reviewing Tap Counter. Below is the information requested under Guideline 2.1.
+
+1. Screen recording
+A screen recording captured on a physical iPhone running the latest version of iOS is attached to this submission. It begins with launching the app from the Home Screen and shows the typical user flow: counting, decreasing, resetting, editing a counter's name and step, adding, reordering and deleting counters, and relaunching the app to show that values are kept.
+The app has no account registration or login, no user-generated content shared with other users, and no paid content or In-App Purchases, so there are no such flows to show.
+
+2. Purpose and target audience
+Tap Counter is a simple digital tally counter. Users tap one large on-screen button to count things such as visitors, workout reps, inventory items, or game scores. It replaces a mechanical hand tally counter: the button is large enough to hit without looking, several named counters can be kept at once, and values are saved automatically. It is intended for general users of all ages in Japan.
+
+3. How to access the main features
+No login, setup, demo account, or sample files are required. All features are available immediately after launch.
+- On first launch, one counter named "カウンター" (Counter) is shown in the list. Tap it to open it.
+- Tap the large button to increase the count. Tap "減らす" (Decrease) to decrease it (it never goes below 0) and "リセット" (Reset) to reset it to 0 after a confirmation.
+- Tap "編集" (Edit) in the top-right corner to rename the counter and choose a step of +1, +5, or +10.
+- On the list screen, tap "+" to add a counter, swipe left on a row to delete it, and tap "編集" (Edit) in the top-left corner to reorder or delete counters.
+- All values are saved on the device and kept after the app is closed.
+The interface is shown in Japanese or English depending on the device language.
+
+4. External services
+None. The app uses only Apple system frameworks (SwiftUI and Foundation). It makes no network connections and uses no third-party SDKs, analytics, advertising, authentication, payment, or AI services. All data is stored locally on the device.
+
+5. Regional differences
+The app is distributed only in Japan. Its features and content are the same in every region and do not depend on the device's region or location.
+
+6. Regulated industry or third-party material
+Not applicable. The app does not operate in a regulated industry and does not include any protected third-party content. All text, icons, and images were created by the developer or are standard Apple system symbols.
+```
+
+メモと動画を入力したら、差し戻しページで返信するか、バージョンのページから「審査に提出」で再提出します。ビルドを変更していない場合、新しいビルドのアップロードは不要です。
 
 ## 4. Google Play（Android）
 
@@ -146,7 +227,7 @@ cd android && op run --env-file=signing.env -- ./gradlew bundleRelease
 | アプリ名（30 文字以内） / 簡単な説明（80 文字以内） / 詳しい説明 | 下記「6. ストア掲載文の案」を参照 |
 | アプリアイコン | `store/google-play/icon-512.png` |
 | フィーチャー グラフィック | `store/google-play/feature-graphic-1024x500.png` |
-| スマートフォンのスクリーンショット | 2〜8 枚（9:16、1080×1920 以上を推奨）。エミュレータで撮影できます。 |
+| スマートフォンのスクリーンショット | `store/google-play/screenshots/` の 4 枚（1080×1920） |
 | カテゴリ | ツール |
 
 ### 4-6. テストと製品版公開
@@ -154,13 +235,17 @@ cd android && op run --env-file=signing.env -- ./gradlew bundleRelease
 - **個人のデベロッパー アカウント（2023年11月13日以降に作成）** は、製品版を公開する前に「クローズド テスト」を **12 人以上のテスター** で **14 日間以上継続** して実施する必要があります。その後、Play Console のダッシュボードから製品版へのアクセスを申請します。
 - 組織アカウント、または上記日付より前に作成した個人アカウントは、この要件の対象外です。
 - 手順: テスト → クローズド テスト → トラックを作成 → AAB をアップロード → テスター（Google グループまたはメールリスト）を登録 → 審査へ送信。
+- テスターの登録には Google グループ（`tapcounter-testers@googlegroups.com`）を使います。設定は「検索: ウェブ上のすべてのユーザー」「参加: 誰でも参加できる」とし、会話の閲覧・投稿・メンバーの表示はグループ マネージャーのみに限定します。
+- テスターは「グループに参加 → オプトイン用リンクからテスターになる → Play ストアからインストール」の順で参加します。オプトイン用リンクは、クローズド テストのリリースが審査を通過すると表示されます。
+- テスターは実在する別々の人である必要があります。自分で作成した複数のアカウントで人数を満たすことは規約違反となり、アカウント停止のおそれがあります。
+- クローズド テストのリリースノートは、テスターにのみ表示されます。ただし、同じリリースを製品版に昇格するとリリースノートもそのままコピーされるため、昇格時にテスター向けの記載（試してほしい点など）を削除し、一般ユーザー向けの内容に書き換えます。
 
 ## 5. 公開後の更新手順
 
 | 手順 | iOS | Android |
 | --- | --- | --- |
 | バージョン番号 | Version と Build を更新 | `versionName` と `versionCode` を更新 |
-| ビルド | Archive → Upload | `op run --env-file=signing.env -- ./gradlew bundleRelease` |
+| ビルド | Archive → Distribute App →「App Store Connect」 | `op run --env-file=signing.env -- ./gradlew bundleRelease` |
 | 申請 | App Store Connect で新バージョンを作成して提出 | 製品版トラックで新しいリリースを作成 |
 
 ## 6. ストア掲載文の案
@@ -169,6 +254,7 @@ cd android && op run --env-file=signing.env -- ./gradlew bundleRelease
 
 - アプリ名: タップカウンター - かんたん数取り（App Store / Google Play とも 30 文字以内）
 - サブタイトル（App Store、30 文字以内）: 大きなボタンで数えるカウンター
+- プロモーション用テキスト（App Store、170 文字以内）: 大きなボタンをタップするだけで数えられるシンプルなカウンター。複数のカウンターを名前付きで保存できます。
 - 簡単な説明（Google Play、80 文字以内）: 大きなボタンをタップするだけ。複数のカウンターを保存できるシンプルな数取りアプリ。
 - キーワード（App Store、100 文字以内）: カウンター,数取り,カウント,計数,集計,タリー,回数,記録,シンプル
 
