@@ -93,11 +93,7 @@
 | App Review に関する情報 | 「サインインが必要です」のチェックを外し、連絡先（姓名・電話番号・メール）を入力します。電話番号は `+81` から入力します。メモは下記のとおりです。 |
 | バージョンのリリース | 「自動でリリース」なら承認後すぐに公開、「手動でリリース」なら承認後に自分で公開します |
 
-App Review 向けのメモ:
-
-```text
-ログインは不要です。起動後すぐにすべての機能を利用できます。データは端末内にのみ保存され、外部への通信は行いません。
-```
+App Review 向けのメモは「3-6. 審査で追加情報を求められた場合」の英文をそのまま入力します。初回の提出では短いメモ（ログイン不要・通信なし）だけを入力したところ、ガイドライン 2.1 の追加情報要求で差し戻されました。最初から 3-6 の内容と実機の画面収録を添えておくと、この差し戻しを避けやすくなります。
 
 そのほかのページ:
 
@@ -116,6 +112,63 @@ App Store Connect に表示される中国本土向けのお知らせ（セキ�
 
 - 審査ガイドライン 4.2（最低限の機能）に該当しないよう、複数カウンター・増減幅・保存などの機能を実装しています。説明文とスクリーンショットでも、これらの機能が伝わるようにします。
 - 既存のカウンターアプリと酷似した名前やアイコンは避けます（ガイドライン 4.1）。
+
+### 3-6. 審査で追加情報を求められた場合（ガイドライン 2.1）
+
+2026年11月30日の初回提出（1.0.0、ビルド 3）は「Guideline 2.1 - Information Needed - New App Submission」で差し戻されました。これは不具合や規約違反の指摘ではなく、アプリの内容を説明する資料の提出依頼です。次の 2 点を用意して再提出します。
+
+#### 実機での画面収録
+
+Apple は「最新 OS の実機で収録し、アプリの起動から始まり、通常の操作の流れを示す動画」を求めています。本アプリにはアカウント、ユーザー投稿、課金がないため、それらの操作を収録する必要はありません。
+
+1. iPhone を最新の iOS に更新します（設定 → 一般 → ソフトウェアアップデート）。
+2. 提出したビルドを TestFlight で iPhone にインストールします（App Store Connect の「TestFlight」タブで自分を内部テスターに追加し、iPhone の TestFlight アプリからインストール）。収録前にいったん削除して入れ直すと、初回起動の状態から収録できます。
+3. 設定 → コントロールセンターに「画面収録」を追加します。
+4. ホーム画面でコントロールセンターから収録を開始し、次の順に操作します（1〜2 分程度）。
+   1. ホーム画面でアイコンをタップして起動する
+   2. 一覧の「カウンター」を開き、大きなボタンを数回タップする
+   3. 「減らす」をタップし、「リセット」→ 確認ダイアログで「リセット」をタップする
+   4. 右上の「編集」で名前を変更し、増減幅を「+5」にして保存し、数回タップする
+   5. 一覧に戻り、「＋」で新しいカウンターを追加して数回タップする
+   6. 一覧で左上の「編集」から並べ替え、スワイプでカウンターを削除する
+   7. アプリを終了（App スイッチャーで上にスワイプ）し、再起動して値が保持されていることを示す
+5. 収録を停止します。動画は「写真」に保存されます。
+6. App Store Connect のバージョンのページ →「App Review に関する情報」の添付ファイル欄に動画をアップロードします。添付欄にアップロードできない場合は、審査の差し戻しページ（App Review）の返信に動画を添付します。
+
+#### App Review に関する情報のメモ
+
+審査担当者が読みやすいよう英語で記入します。収録に使う iPhone は、必ず最新の iOS に更新しておきます。
+
+```text
+Thank you for reviewing Tap Counter. Below is the information requested under Guideline 2.1.
+
+1. Screen recording
+A screen recording captured on a physical iPhone running the latest version of iOS is attached to this submission. It begins with launching the app from the Home Screen and shows the typical user flow: counting, decreasing, resetting, editing a counter's name and step, adding, reordering and deleting counters, and relaunching the app to show that values are kept.
+The app has no account registration or login, no user-generated content shared with other users, and no paid content or In-App Purchases, so there are no such flows to show.
+
+2. Purpose and target audience
+Tap Counter is a simple digital tally counter. Users tap one large on-screen button to count things such as visitors, workout reps, inventory items, or game scores. It replaces a mechanical hand tally counter: the button is large enough to hit without looking, several named counters can be kept at once, and values are saved automatically. It is intended for general users of all ages in Japan.
+
+3. How to access the main features
+No login, setup, demo account, or sample files are required. All features are available immediately after launch.
+- On first launch, one counter named "カウンター" (Counter) is shown in the list. Tap it to open it.
+- Tap the large button to increase the count. Tap "減らす" (Decrease) to decrease it (it never goes below 0) and "リセット" (Reset) to reset it to 0 after a confirmation.
+- Tap "編集" (Edit) in the top-right corner to rename the counter and choose a step of +1, +5, or +10.
+- On the list screen, tap "+" to add a counter, swipe left on a row to delete it, and tap "編集" (Edit) in the top-left corner to reorder or delete counters.
+- All values are saved on the device and kept after the app is closed.
+The interface is shown in Japanese or English depending on the device language.
+
+4. External services
+None. The app uses only Apple system frameworks (SwiftUI and Foundation). It makes no network connections and uses no third-party SDKs, analytics, advertising, authentication, payment, or AI services. All data is stored locally on the device.
+
+5. Regional differences
+The app is distributed only in Japan. Its features and content are the same in every region and do not depend on the device's region or location.
+
+6. Regulated industry or third-party material
+Not applicable. The app does not operate in a regulated industry and does not include any protected third-party content. All text, icons, and images were created by the developer or are standard Apple system symbols.
+```
+
+メモと動画を入力したら、差し戻しページで返信するか、バージョンのページから「審査に提出」で再提出します。ビルドを変更していない場合、新しいビルドのアップロードは不要です。
 
 ## 4. Google Play（Android）
 
